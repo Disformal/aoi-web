@@ -1,7 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getAllPositions } from '../lib/api';
+
+const positions = await getAllPositions();
 ---
 <Base description="A search index for academic jobs, funding calls, fellowships and scholarships.">
   <h1>Academic Opportunity Index</h1>
-  <p>A search index for academic jobs, funding calls, fellowships and scholarships. Coming soon.</p>
+  <p>A search index for academic jobs, funding calls, fellowships and scholarships.</p>
+  {positions.length === 0 ? (
+    <p>No open positions yet.</p>
+  ) : (
+    <>
+      <p>{positions.length} open positions.</p>
+      <ul>
+        {positions.map((p) => (
+          <li>
+            <a href={`/positions/${p.id}/`}>{p.title}</a>
+            {p.organization && <> — {p.organization}</>}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
 </Base>

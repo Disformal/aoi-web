@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getAllPositions, type Position } from '../../lib/api';
+
+export async function getStaticPaths() {
+  const positions = await getAllPositions();
+  return positions.map((position) => ({ params: { id: position.id }, props: { position } }));
+}
+
+const { position } = Astro.props as { position: Position };
+const place = [position.city, position.country_code].filter(Boolean).join(', ');
+const day = (iso: string | null) => iso?.slice(0, 10);
+---
+<Base title={position.title} description={`${position.kind}: ${position.title}${position.organization ? ` at ${position.organization}` : ''}`}>
+  <p>{position.kind}</p>
+  <h1>{position.title}</h1>
+  <dl>
+    {position.organization && <><dt>Organization</dt><dd>{position.organization}</dd></>}
+    {place && <><dt>Location</dt><dd>{place}</dd></>}
+    {position.posted_at && <><dt>Posted</dt><dd>{day(position.posted_at)}</dd></>}
+    {position.deadline_at && <><dt>Deadline</dt><dd>{day(position.deadline_at)}</dd></>}
+    {position.disciplines.length > 0 && <><dt>Disciplines</dt><dd>{position.disciplines.join(', ')}</dd></>}
+    {position.career_stages.length > 0 && <><dt>Career stage</dt><dd>{position.career_stages.join(', ')}</dd></>}
+  </dl>
+  {position.application_url && <p><a href={position.application_url} rel="nofollow">Apply</a></p>}
+  {position.postings.length > 0 && (
+    <>
+      <h2>Sources</h2>
+      <ul>
+        {position.postings.map((p) => (
+          <li>{p.page ? <a href={p.page} rel="nofollow">{p.source}</a> : p.source}</li>
+        ))}
+      </ul>
+    </>
+  )}
+</Base>
