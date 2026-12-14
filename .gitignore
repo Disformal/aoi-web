@@ -9,5 +9,9 @@ dist/
 
 # macOS / editors
 .DS_Store
+.hushlogin
 .vscode/
 .idea/
+
+# Local mock data exported from the backend
+fixtures/

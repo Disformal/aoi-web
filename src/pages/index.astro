@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { getAllPositions } from '../lib/api';
 
 const positions = await getAllPositions();
+const day = (iso: string | null) => iso?.slice(0, 10);
 ---
 <Base description="A search index for academic jobs, funding calls, fellowships and scholarships.">
   <h1>Academic Opportunity Index</h1>
@@ -11,15 +12,42 @@ const positions = await getAllPositions();
     <p>No open positions yet.</p>
   ) : (
     <>
-      <p>{positions.length} open positions.</p>
-      <ul>
+      <label for="search">Search positions</label>
+      <input id="search" type="search" autocomplete="off">
+      <p id="count" aria-live="polite">{positions.length} open positions.</p>
+      <ul id="positions" class="positions">
         {positions.map((p) => (
           <li>
             <a href={`/positions/${p.id}/`}>{p.title}</a>
-            {p.organization && <> — {p.organization}</>}
+            <div class="meta">
+              {[
+                p.kind,
+                p.organization,
+                [p.city, p.country_code].filter(Boolean).join(', '),
+                p.career_stages.join(', '),
+                p.disciplines.join(', '),
+                p.deadline_at && `deadline ${day(p.deadline_at)}`,
+              ].filter(Boolean).join(' · ')}
+            </div>
           </li>
         ))}
       </ul>
     </>
   )}
 </Base>
+
+<script>
+  const input = document.getElementById('search') as HTMLInputElement | null;
+  const items = [...document.querySelectorAll<HTMLLIElement>('#positions > li')];
+  const count = document.getElementById('count')!;
+  input?.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const li of items) {
+      const text = li.textContent!.toLowerCase();
+      li.hidden = !words.every((w) => text.includes(w));
+      if (!li.hidden) shown++;
+    }
+    count.textContent = words.length ? `${shown} of ${items.length} open positions.` : `${items.length} open positions.`;
+  });
+</script>
