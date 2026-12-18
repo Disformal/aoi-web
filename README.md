@@ -67,6 +67,9 @@ never deployed.
 
 ## Deployment
 
+**Planned, not built yet:** the GitHub Actions workflow and the `deploy`
+branch don't exist yet, so nothing is deployed automatically. Once built:
+
 - `main` holds the source code.
 - A GitHub Actions workflow builds the site and pushes the result to the
   `deploy` branch.

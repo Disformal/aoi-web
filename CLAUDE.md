@@ -93,6 +93,9 @@ The backend sends no CORS headers, so the browser cannot call the API yet.
 
 ## Deployment
 
+Not built yet: there is no `.github/workflows/` and no `deploy` branch. The
+intended pipeline:
+
 1. Merge to `main` (source only).
 2. GitHub Actions builds the site (on push to `main`, daily schedule, or manual
    run) and pushes `dist/` to the `deploy` branch.
@@ -111,7 +114,10 @@ aoi-web/
 ├── src/
 │   ├── pages/          # file-based routing
 │   ├── layouts/        # Base.astro
+│   ├── lib/            # api.ts: build-time API client
 │   └── styles/         # global.css (design tokens)
+├── scripts/            # mock-api.mjs: dev-only mock of /api/v1
+├── fixtures/           # backend CSV exports for the mock (gitignored)
 ├── astro.config.mjs
 ├── site.config.mjs     # site name and URL
 └── .env.example        # AOI_API_URL
